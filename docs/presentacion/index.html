@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruta Local · Presentación (5 min)</title>
+<title>Ruta Local · Presentación (5 min, 3 diapositivas)</title>
 <style>
   :root{
     --bg:#0f1424; --panel:#182036; --panel2:#1f2947; --line:#32406a;
@@ -92,6 +92,43 @@
   .links code{color:var(--accent);font-family:Consolas,monospace}
   .thanks{font-size:46px;font-weight:800;margin-top:12px}
 
+
+  /* Diapositivas densas (versión de 3) */
+  .slide.dense{padding:44px 64px 60px}
+  .slide.dense h2{font-size:40px;margin-bottom:16px}
+  .lead{font-size:25px;line-height:1.35;color:var(--text);max-width:1100px;margin:0 0 6px}
+  .lead b{color:var(--accent)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1;min-height:0}
+  .col h3{font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:700}
+  .rolebox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 18px;margin-bottom:10px}
+  .rolebox b{font-size:24px}
+  .rolebox .who{color:var(--accent);font-size:19px;font-weight:700;margin-left:8px}
+  .rolebox p{font-size:21px;line-height:1.28;color:var(--muted);margin-top:2px}
+  .rule{font-size:21px;line-height:1.3;padding:6px 0 6px 28px;position:relative}
+  .rule::before{content:"";position:absolute;left:3px;top:15px;width:11px;height:11px;border-radius:50%;background:var(--ok)}
+  .rule b{color:var(--ok)}
+  .dense table{font-size:22px}
+  .dense td{padding:7px 12px}
+  .dense td.nm{width:auto}
+  .dense .kpis{margin-bottom:12px}
+  .dense .kpi{padding:10px 16px}
+  .dense .kpi .n{font-size:38px}
+  .dense .kpi .t{font-size:18px}
+  .pipe.small{margin:2px 0 12px}
+  .pipe.small .step{padding:10px 10px}
+  .pipe.small .step b{font-size:19px;margin-bottom:3px}
+  .pipe.small .step span{font-size:17px}
+  .mini{font-size:21px;line-height:1.35;color:var(--muted);margin:0 0 10px}
+  .mini b{color:var(--text)}
+  .lists{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:8px 0 10px}
+  .lists .card{padding:14px 22px}
+  .lists h3{font-size:24px;margin-bottom:4px}
+  .lists li{font-size:21px;line-height:1.3;padding:4px 0 4px 30px}
+  .lists li::before{top:13px;width:11px;height:11px}
+  .closing{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-top:auto}
+  .closing .links{margin:0;font-size:19px;line-height:1.5}
+  .closing .thanks{font-size:40px;margin:0;white-space:nowrap}
+
   /* Controles */
   #progress{position:fixed;left:0;top:0;height:5px;background:var(--accent);width:0;transition:width .25s;z-index:5}
   #hud{position:fixed;right:16px;top:12px;font-size:14px;color:#8d98b5;background:rgba(7,10,20,.7);padding:6px 12px;border-radius:10px;z-index:5;display:none}
@@ -125,48 +162,12 @@
 
 <div id="stage">
 
-  <!-- 1. PORTADA · 0:00–0:25 -->
-  <section class="slide cover">
-    <div class="bar"></div>
+  <!-- 1. LA SOLUCIÓN · 0:00–1:40 -->
+  <section class="slide dense">
     <div class="kicker">Hackatón EstudIA · Nube e infraestructura (nivel básico)</div>
-    <h1>Ruta Local</h1>
-    <p class="sub">Publicar, actualizar y respaldar un sitio web <span class="accent">sin gastar un peso</span> y sin perder el control de los cambios.</p>
-    <p class="meta">Thomas Taborda Castañeda y equipo · Caso ficticio, contenido sintético</p>
-    <aside class="notes"><b>0:00 – 0:25 · Portada.</b> Buenas, somos el equipo de Ruta Local, una organización ficticia del reto de nube e infraestructura. En 5 minutos les cuento qué montamos, cómo lo protegimos y qué probamos. Todo el contenido es sintético y el costo fue cero.</aside>
-  </section>
-
-  <!-- 2. PROBLEMA Y SOLUCIÓN · 0:25–1:10 -->
-  <section class="slide">
-    <div class="kicker">El reto</div>
-    <h2>De versiones sueltas a una sola dirección confiable</h2>
-    <div class="cols">
-      <div class="card bad">
-        <h3>El problema</h3>
-        <ul class="clean">
-          <li>El catálogo circula por mensajería y no hay una dirección única.</li>
-          <li>Un cambio mal hecho puede quedar publicado.</li>
-          <li>Si algo falla, no hay una copia fuera del servicio.</li>
-        </ul>
-      </div>
-      <div class="card good">
-        <h3>Nuestra solución</h3>
-        <ul class="clean">
-          <li><b>GitHub Pages:</b> una URL única con HTTPS.</li>
-          <li><b>Git y tags:</b> <code>v1.0.0</code> y <code>v2.0.0</code> son puntos de recuperación.</li>
-          <li><b>Google Drive:</b> copia independiente con huellas SHA-256.</li>
-          <li>Costo del ejercicio: <b class="ok">$0</b>.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="foot"><span>Ruta Local</span><span>2 / 7</span></div>
-    <aside class="notes"><b>0:25 – 1:10 · Problema y solución.</b> El problema de fondo: las versiones del catálogo andaban por mensajería y nadie tenía una dirección única. Elegimos GitHub Pages porque es gratis para repos públicos, da HTTPS y no pide tarjeta. Git guarda cada versión y los tags marcan dos puntos de recuperación. Aparte, una copia en Drive por si GitHub falla.</aside>
-  </section>
-
-  <!-- 3. ARQUITECTURA · 1:10–2:00 -->
-  <section class="slide">
-    <div class="kicker">Arquitectura</div>
-    <h2 style="margin-bottom:6px">Cómo se conectan las piezas</h2>
-    <svg viewBox="0 0 1136 440" width="1136" height="440" role="img" aria-label="Diagrama de la arquitectura: visitantes leen GitHub Pages; el colaborador propone cambios por Pull Request, el revisor aprueba, el repositorio despliega en Pages y respalda en Google Drive">
+    <h1 style="font-size:64px">Ruta Local</h1>
+    <p class="lead" style="margin-top:8px">El catálogo circulaba por mensajería, sin una dirección única. Lo resolvimos con tres piezas gratuitas: <b>GitHub Pages</b> (URL única con HTTPS), <b>Git con tags</b> <code>v1.0.0</code> y <code>v2.0.0</code> como puntos de recuperación, y <b>Google Drive</b> como copia independiente. Costo: <b class="ok">$0</b>.</p>
+    <div style="margin-top:2px"><svg viewBox="0 0 1136 440" width="1050" height="407" role="img" aria-label="Diagrama de la arquitectura: visitantes leen GitHub Pages; el colaborador propone cambios por Pull Request, el revisor aprueba, el repositorio despliega en Pages y respalda en Google Drive">
       <defs>
         <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#b966d8"/>
@@ -224,98 +225,76 @@
       <text class="lb" x="730" y="44">si GitHub falla: restaurar y volver a publicar</text>
 
       <path class="ln" d="M575 354 V290" marker-end="url(#ar)"/>
-    </svg>
-    <div class="foot"><span>Ruta Local</span><span>3 / 7</span></div>
-    <aside class="notes"><b>1:10 – 2:00 · Arquitectura.</b> De izquierda a derecha: los visitantes solo leen por HTTPS. Quien actualiza abre un Pull Request, otra cuenta lo aprueba, y al fusionar a main Pages se despliega solo (en las pruebas tardó unos 25 segundos). El admin es el único que cambia reglas y secretos. Y abajo a la derecha, la copia en Drive: la línea punteada es el plan B si GitHub falla.</aside>
+    </svg></div>
+    <div class="foot"><span>Ruta Local · caso ficticio, contenido sintético</span><span>1 / 3</span></div>
+    <aside class="notes"><b>0:00 – 1:40 · La solución.</b> Somos el equipo de Ruta Local, una organización ficticia del reto de nube e infraestructura. El problema: el catálogo andaba por mensajería y nadie tenía una dirección única. Elegimos GitHub Pages porque es gratis para repos públicos y da HTTPS; Git guarda cada versión y los tags marcan dos puntos de recuperación; y una copia en Drive por si GitHub falla. <b>Sobre el diagrama:</b> los visitantes solo leen por HTTPS. Quien actualiza abre un Pull Request, otra cuenta lo aprueba, y al fusionar Pages se despliega solo (en las pruebas, unos 25 segundos). El admin es el único que cambia reglas y secretos. La línea punteada es el plan B desde Drive.</aside>
   </section>
 
-  <!-- 4. CONTROL DE CAMBIOS · 2:00–2:45 -->
-  <section class="slide">
-    <div class="kicker">Seguridad y control</div>
-    <h2>Quién puede hacer qué</h2>
-    <div class="roles">
-      <div class="card"><h3>Lectura</h3><div class="who">Cualquier persona</div><p>Ve el sitio sin iniciar sesión. No puede abrir la configuración.</p></div>
-      <div class="card"><h3>Actualización</h3><div class="who">Colaborador</div><p>Crea una rama y abre un Pull Request. No publica por su cuenta.</p></div>
-      <div class="card"><h3>Administración</h3><div class="who">Admin</div><p>Aprueba, fusiona y cambia reglas, permisos y secretos.</p></div>
+  <!-- 2. CONTROL Y PRUEBAS · 1:40–3:20 -->
+  <section class="slide dense">
+    <div class="kicker">Control y pruebas</div>
+    <h2>Protegimos los cambios y lo comprobamos</h2>
+    <div class="two">
+      <div class="col">
+        <h3>Quién puede hacer qué</h3>
+        <div class="rolebox"><b>Lectura</b><span class="who">cualquier persona</span><p>Ve el sitio sin iniciar sesión.</p></div>
+        <div class="rolebox"><b>Actualización</b><span class="who">colaborador</span><p>Propone con rama y Pull Request; no publica solo.</p></div>
+        <div class="rolebox"><b>Administración</b><span class="who">admin</span><p>Aprueba, fusiona y cambia reglas y secretos.</p></div>
+        <div class="rule"><b>proteger-main:</b> nada llega a <code>main</code> sin PR aprobado.</div>
+        <div class="rule"><b>proteger-versiones:</b> los tags <code>v*</code> no se borran.</div>
+        <div class="rule"><b>Revisión automática</b> de archivos, enlaces y secretos en cada PR.</div>
+      </div>
+      <div class="col">
+        <h3>Resultados B01–B06 (bitácora)</h3>
+        <div class="kpis">
+          <div class="kpi"><div class="n">≈ 4 min</div><div class="t">de error publicado a versión correcta (B04)</div></div>
+          <div class="kpi"><div class="n">28 min</div><div class="t">repetición por una persona no admin (B06)</div></div>
+        </div>
+        <table>
+          <tr><td class="id">B01</td><td class="nm">Publicación</td><td><span class="chip ok">Cumple</span></td></tr>
+          <tr><td class="id">B02</td><td class="nm">Actualización</td><td><span class="chip ok">Cumple</span></td></tr>
+          <tr><td class="id">B03</td><td class="nm">Respaldo</td><td><span class="chip ok">Cumple*</span></td></tr>
+          <tr><td class="id">B04</td><td class="nm">Recuperación</td><td><span class="chip ok">Cumple</span></td></tr>
+          <tr><td class="id">B05</td><td class="nm">Permisos</td><td><span class="chip mid">Parcial</span></td></tr>
+          <tr><td class="id">B06</td><td class="nm">Repetibilidad</td><td><span class="chip ok">Cumple</span></td></tr>
+        </table>
+      </div>
     </div>
-    <div class="rules">
-      <div class="card"><p><b>proteger-main:</b> nada llega a <code>main</code> sin Pull Request aprobado.</p></div>
-      <div class="card"><p><b>proteger-versiones:</b> los tags <code>v*</code> no se pueden borrar. Además, cada PR pasa una <b>revisión automática</b> de archivos, enlaces y secretos.</p></div>
-    </div>
-    <div class="foot"><span>Ruta Local</span><span>4 / 7</span></div>
-    <aside class="notes"><b>2:00 – 2:45 · Control.</b> Tres niveles de permiso. Dos reglas lo sostienen: main solo cambia por Pull Request aprobado, y los tags de versión no se borran. Además, un workflow revisa cada PR: busca archivos que no deben subirse, enlaces rotos y secretos. Transparencia: dos de las cuentas son de la misma persona, así que se demuestra la separación de permisos, no de personas.</aside>
+    <div class="foot"><span>* B03: quedaban pendientes la carpeta en Drive y compartirla con el equipo.</span><span>2 / 3</span></div>
+    <aside class="notes"><b>1:40 – 3:20 · Control y pruebas.</b> Tres niveles de permiso: lectura, actualización y administración. Dos reglas lo sostienen: main solo cambia por Pull Request aprobado y los tags de versión no se borran; además, un workflow revisa cada PR. Transparencia: dos de las cuentas son de la misma persona, así que demostramos separación de permisos, no de personas. <b>Pruebas:</b> la recuperación de un error publicado tomó unos 4 minutos, y una compañera no administradora la repitió siguiendo solo la documentación, en 28 minutos. B03 cumplió con dos pendientes (carpeta en Drive y compartirla) y B05 quedó parcial: falta evidencia de lectura sin sesión y del número de aprobaciones.</aside>
   </section>
 
-  <!-- 5. PRUEBAS · 2:45–3:45 -->
-  <section class="slide">
-    <div class="kicker">Resultados</div>
-    <h2 style="margin-bottom:16px">Seis pruebas, con evidencia en la bitácora</h2>
-    <div class="kpis">
-      <div class="kpi"><div class="n">≈ 4 min</div><div class="t">de un error publicado a la versión correcta (B04)</div></div>
-      <div class="kpi"><div class="n">28 min</div><div class="t">para que una integrante no administradora repitiera la recuperación (B06)</div></div>
-    </div>
-    <table>
-      <tr><th>#</th><th>Prueba</th><th>Qué se comprobó</th><th>Resultado</th></tr>
-      <tr><td class="id">B01</td><td class="nm">Publicación</td><td>v1 visible en la URL pública, también sin sesión</td><td><span class="chip ok">Cumple</span></td></tr>
-      <tr><td class="id">B02</td><td class="nm">Actualización</td><td>v2 publicada por PR aprobado; tag v2.0.0</td><td><span class="chip ok">Cumple</span></td></tr>
-      <tr><td class="id">B03</td><td class="nm">Respaldo</td><td>ZIP en Drive con huellas iguales a las del tag</td><td><span class="chip ok">Cumple*</span></td></tr>
-      <tr><td class="id">B04</td><td class="nm">Recuperación</td><td>Error corregido con <i>revert</i> por PR</td><td><span class="chip ok">Cumple</span></td></tr>
-      <tr><td class="id">B05</td><td class="nm">Permisos</td><td>Commit directo y borrado de tag bloqueados</td><td><span class="chip mid">Parcial</span></td></tr>
-      <tr><td class="id">B06</td><td class="nm">Repetibilidad</td><td>Otra persona siguió solo la documentación</td><td><span class="chip ok">Cumple</span></td></tr>
-    </table>
-    <div class="foot"><span>Según la bitácora. * B03: quedaban pendientes la carpeta en Drive y compartirla con el equipo.</span><span>5 / 7</span></div>
-    <aside class="notes"><b>2:45 – 3:45 · Pruebas.</b> Dos números: la recuperación tomó unos 4 minutos y una compañera no administradora la repitió siguiendo solo la documentación, en 28 minutos. Eso nos dijo que el procedimiento funciona y también qué aclarar: el hash del merge y el editor Vim. Sinceridad: B05 quedó parcial porque falta evidencia de lectura sin sesión y del número de aprobaciones exigidas.</aside>
-  </section>
-
-  <!-- 6. RESPALDO AUTOMÁTICO · 3:45–4:30 -->
-  <section class="slide">
-    <div class="kicker">Automatización</div>
-    <h2 style="margin-bottom:20px">Respaldo automático a Drive con GitHub Actions</h2>
-    <div class="pipe">
+  <!-- 3. AUTOMATIZACIÓN Y CIERRE · 3:20–5:00 -->
+  <section class="slide dense">
+    <div class="kicker">Automatización y cierre</div>
+    <h2>Respaldo automático a Drive con GitHub Actions</h2>
+    <div class="pipe small">
       <div class="step"><b>1 · Disparo</b><span>cambio en docs/ o ejecución manual</span></div><div class="arrow">›</div>
-      <div class="step"><b>2 · Versión</b><span>archivos del tag, con <code>git show</code></span></div><div class="arrow">›</div>
-      <div class="step"><b>3 · Respaldo</b><span><code>herramientas.py</code> y manifiesto SHA-256</span></div><div class="arrow">›</div>
-      <div class="step"><b>4 · ZIP</b><span>ZIP y su huella <code>.sha256</code></span></div><div class="arrow">›</div>
-      <div class="step"><b>5 · Drive</b><span><code>rclone copy</code> y <code>rclone check</code></span></div>
+      <div class="step"><b>2 · Versión</b><span>archivos del tag con <code>git show</code></span></div><div class="arrow">›</div>
+      <div class="step"><b>3 · Respaldo</b><span><code>herramientas.py</code> + SHA-256</span></div><div class="arrow">›</div>
+      <div class="step"><b>4 · ZIP</b><span>ZIP y su <code>.sha256</code></span></div><div class="arrow">›</div>
+      <div class="step"><b>5 · Drive</b><span><code>rclone copy</code> y <code>check</code></span></div>
     </div>
-    <ul class="clean">
-      <li>El acceso a Drive vive en un <b>secreto</b>, dentro de un <i>environment</i> que solo usa la rama <code>main</code>.</li>
-      <li>Permisos mínimos (<code>contents: read</code>) y la versión escrita a mano se valida antes de usarse.</li>
-      <li>Se restaura con un comando y se comprueba contra la huella.</li>
-    </ul>
-    <!-- EDITAR TRAS LA PRIMERA EJECUCIÓN: cambiar la clase a "status hecho" y el texto -->
-    <div><span class="status">Estado: workflow en main · primera ejecución por verificar</span></div>
-    <div class="foot"><span>Ruta Local</span><span>6 / 7</span></div>
-    <aside class="notes"><b>3:45 – 4:30 · Automatización.</b> Pasamos del respaldo manual a uno automático: el workflow toma los archivos de una versión, genera el manifiesto con huellas, comprime, sube a Drive con rclone y verifica que lo subido coincide. El acceso a Drive es un secreto restringido a main. <i>Antes de presentar, actualiza el cuadro de estado en esta diapositiva con el resultado real de la ejecución.</i></aside>
-  </section>
-
-  <!-- 7. LECCIONES Y CIERRE · 4:30–5:00 -->
-  <section class="slide">
-    <div class="kicker">Cierre</div>
-    <h2 style="margin-bottom:14px">Lo aprendido y lo que sigue</h2>
-    <div class="cols" style="flex:0 0 auto;gap:22px">
-      <div class="card">
-        <h3 class="warn">Limitaciones</h3>
-        <ul class="clean" style="font-size:24px">
-          <li style="font-size:24px">El repositorio debe ser público.</li>
-          <li style="font-size:24px">La caché de Pages tarda hasta unos 10 min.</li>
-          <li style="font-size:24px">El acceso a Drive de prueba vence cada 7 días.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3 class="ok">Próximos pasos</h3>
-        <ul class="clean" style="font-size:24px">
-          <li style="font-size:24px">Organización con roles Read, Write y Admin.</li>
-          <li style="font-size:24px">Verificar la URL después de cada despliegue.</li>
-          <li style="font-size:24px">Restaurar una versión con un workflow.</li>
-        </ul>
-      </div>
+    <p class="mini"><b>Seguridad:</b> acceso a Drive en un secreto, dentro de un <i>environment</i> solo para <code>main</code>; permisos de solo lectura y versión validada.
+      <!-- EDITAR TRAS LA PRIMERA EJECUCIÓN: cambiar la clase a "status hecho" y el texto -->
+      <span class="status" style="font-size:18px;padding:4px 14px;margin:0 0 0 8px">Estado: workflow en main · primera ejecución por verificar</span></p>
+    <div class="lists">
+      <div class="card"><h3 class="warn">Limitaciones</h3><ul class="clean">
+        <li>El repositorio debe ser público.</li>
+        <li>La caché de Pages tarda hasta unos 10 min.</li>
+        <li>El acceso a Drive de prueba vence cada 7 días.</li></ul></div>
+      <div class="card"><h3 class="ok">Próximos pasos</h3><ul class="clean">
+        <li>Organización con roles Read, Write y Admin.</li>
+        <li>Verificar la URL tras cada despliegue.</li>
+        <li>Restaurar una versión con un workflow.</li></ul></div>
     </div>
-    <p style="font-size:24px;margin-top:16px"><b class="accent">Lección clave:</b> respaldar desde el <b>tag</b>, no desde <code>main</code>, que cambia con cada fusión.</p>
-    <div class="links"><b>Sitio:</b> <code>thomast-maker.github.io/Infra-Nube-Proyecto-Estud-IA</code><br><b>Repositorio:</b> <code>github.com/thomasT-maker/Infra-Nube-Proyecto-Estud-IA</code></div>
-    <div class="thanks">Gracias · ¿Preguntas?</div>
-    <div class="foot"><span>Ruta Local</span><span>7 / 7</span></div>
-    <aside class="notes"><b>4:30 – 5:00 · Cierre.</b> Limitaciones: repo público, caché de unos 10 minutos y un acceso a Drive de prueba que vence. Siguiente: pasar a una organización con roles separados y automatizar la verificación y la restauración. La lección que más nos sirvió: respaldar desde el tag, porque en una prueba main estaba roto y habríamos guardado la versión equivocada. Gracias.</aside>
+    <p style="font-size:22px"><b class="accent">Lección clave:</b> respaldar desde el <b>tag</b>, no desde <code>main</code>, que cambia con cada fusión.</p>
+    <div class="closing">
+      <div class="links"><b>Sitio:</b> <code>thomast-maker.github.io/Infra-Nube-Proyecto-Estud-IA</code><br><b>Repo:</b> <code>github.com/thomasT-maker/Infra-Nube-Proyecto-Estud-IA</code></div>
+      <div class="thanks">Gracias · ¿Preguntas?</div>
+    </div>
+    <div class="foot"><span>Ruta Local</span><span>3 / 3</span></div>
+    <aside class="notes"><b>3:20 – 5:00 · Automatización y cierre.</b> Automatizamos el respaldo: el workflow toma los archivos de una versión, genera el manifiesto con huellas, comprime, sube a Drive con rclone y verifica que lo subido coincide. El acceso a Drive es un secreto restringido a main. <i>Antes de presentar, actualiza el cuadro de estado con el resultado real de la ejecución.</i> Limitaciones: repo público, caché de unos 10 minutos y un acceso a Drive de prueba que vence. Siguiente: organización con roles separados y automatizar la verificación y la restauración. La lección que más nos sirvió: respaldar desde el tag, porque en una prueba main estaba roto y habríamos guardado la versión equivocada. Gracias.</aside>
   </section>
 
 </div>
