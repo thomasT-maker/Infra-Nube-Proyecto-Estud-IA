@@ -275,7 +275,7 @@ Basada en `PLANTILLA_EVIDENCIAS.md` del paquete del reto. Los campos marcados co
 
 ## B06 — Repetibilidad
 
-**Estado: pendiente. Todavía no se ha realizado.**
+**Estado: pendiente. Hecho.**
 
 - **Qué queremos comprobar:** que una integrante que no sea administradora pueda repetir el procedimiento de recuperación siguiendo únicamente las instrucciones documentadas.
 - **Quién la repite:** Elisa María Plazas (no administradora).
