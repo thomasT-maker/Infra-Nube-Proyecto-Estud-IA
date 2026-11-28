@@ -1,0 +1,144 @@
+# Publicar versión (Ruta Local · Infra-Nube-Proyecto-Estud-IA)
+#
+# Cuando un cambio en docs/ llega a main con un número de versión NUEVO en el pie
+# de la página (ej. <small>v2.1.0</small>), este workflow, sin terminal:
+#   1. Crea el tag vX.Y.Z (punto de recuperación para "Restaurar versión").
+#   2. Crea la Release "Versión X.Y.Z" con un ZIP de respaldo:
+#        respaldo_vX.Y.Z/index.html, styles.css y manifest.json (huellas SHA-256,
+#        mismo formato que scripts/herramientas.py).
+#
+# Para la copia independiente: Releases → descargar el ZIP → subirlo a la carpeta
+# de Google Drive. Así el respaldo no depende solo de GitHub.
+#
+# No hace nada (y lo explica en el resumen) si:
+#   - el pie no tiene versión vX.Y.Z,
+#   - la versión ya existe con el mismo contenido (p. ej. tras "Restaurar versión"),
+#   - la versión ya existe con OTRO contenido: avisa para cambiar el número en el pie.
+# Nunca borra ni mueve tags (regla proteger-versiones).
+
+name: Publicar versión
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**"]
+  workflow_dispatch:   # para crear a mano la versión de lo que hay hoy en main
+
+permissions:
+  contents: write   # crear el tag y la Release
+
+concurrency:
+  group: publicar-version
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Crear versión y respaldo
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Descargar el repositorio con tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Leer la versión del pie de la página
+        id: version
+        run: |
+          VERSION="$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' docs/index.html | tail -1 || true)"
+          VISIBLE="$(grep -oE 'Versión [0-9]+' docs/index.html | head -1 || true)"
+          echo "visible=${VISIBLE:-sin 'Versión N'}" >> "$GITHUB_OUTPUT"
+          if [ -z "$VERSION" ]; then
+            echo "accion=nada" >> "$GITHUB_OUTPUT"
+            echo "motivo=El pie de docs/index.html no tiene número de versión. Agreguen <small>vX.Y.Z</small> antes de </footer> para que se cree la versión." >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            if git diff --quiet "$VERSION" HEAD -- docs; then
+              echo "accion=nada" >> "$GITHUB_OUTPUT"
+              echo "motivo=La versión $VERSION ya existe y docs/ es idéntica (por ejemplo, después de restaurarla). No hay nada nuevo que marcar." >> "$GITHUB_OUTPUT"
+            else
+              echo "accion=conflicto" >> "$GITHUB_OUTPUT"
+              echo "motivo=La versión $VERSION ya existe pero docs/ cambió. Suban el número del pie (ej. a la siguiente versión) en un nuevo PR para que quede un punto de recuperación." >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "accion=crear" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Preparar el ZIP de respaldo con huellas SHA-256
+        if: steps.version.outputs.accion == 'crear'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          CARPETA="respaldo_${TAG}"
+          mkdir -p "salida/$CARPETA"
+          cp docs/index.html docs/styles.css "salida/$CARPETA/"
+          python3 - "salida/$CARPETA" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          carpeta = Path(sys.argv[1])
+          manifest = {n: hashlib.sha256((carpeta / n).read_bytes()).hexdigest() for n in ("index.html", "styles.css")}
+          (carpeta / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+          print(json.dumps(manifest, indent=2))
+          PY
+          (cd salida && zip -qr "../${CARPETA}.zip" "$CARPETA")
+          echo "ZIP creado: ${CARPETA}.zip"
+
+      - name: Crear el tag y la Release
+        if: steps.version.outputs.accion == 'crear'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VISIBLE: ${{ steps.version.outputs.visible }}
+        run: |
+          export TZ=America/Bogota
+          HORA="$(date '+%Y-%m-%d %H:%M %Z')"
+          ULTIMO_PR="$(git log -1 --format=%s)"
+          cat > notas.md <<EOF
+          **Publicada:** ${HORA}
+          **Contenido visible:** ${VISIBLE} · ${TAG}
+          **Cambio que la publicó:** ${ULTIMO_PR}
+
+          ### Respaldo
+          \`respaldo_${TAG}.zip\` contiene \`index.html\`, \`styles.css\` y \`manifest.json\` con las huellas SHA-256.
+
+          1. Descargar el ZIP (abajo, en *Assets*).
+          2. Subirlo a la carpeta de Google Drive de respaldos de Ruta Local.
+
+          ### Volver a esta versión
+          Actions → **Restaurar versión** → Run workflow → escribir \`${TAG}\` → Run. Luego la coordinación aprueba el PR.
+          EOF
+          gh release create "$TAG" "respaldo_${TAG}.zip" \
+            --target "$GITHUB_SHA" \
+            --title "Versión ${TAG#v}" \
+            --notes-file notas.md
+          echo "Release $TAG creada."
+
+      - name: Resumen
+        if: always()
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          ACCION: ${{ steps.version.outputs.accion }}
+          MOTIVO: ${{ steps.version.outputs.motivo }}
+          VISIBLE: ${{ steps.version.outputs.visible }}
+        run: |
+          {
+            echo "## Publicar versión"
+            echo ""
+            echo "| Dato | Valor |"
+            echo "| --- | --- |"
+            echo "| Versión en el pie | ${TAG:-ninguna} |"
+            echo "| Contenido visible | ${VISIBLE:-n/d} |"
+            case "$ACCION" in
+              crear) echo "| Resultado | ✅ Tag y Release **${TAG}** creados con el ZIP de respaldo. Falta subir el ZIP a Drive. |"
+                     echo "| Release | ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG} |" ;;
+              conflicto) echo "| Resultado | ⚠️ ${MOTIVO} |" ;;
+              *) echo "| Resultado | ℹ️ ${MOTIVO:-Sin cambios.} |" ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$ACCION" = conflicto ] && echo "::warning::${MOTIVO}"
+          true
