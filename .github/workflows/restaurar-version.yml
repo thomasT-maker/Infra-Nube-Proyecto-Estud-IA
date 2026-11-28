@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag al que se quiere volver (ej. v1.0.0, v2.0.0)"
+        description: "Versión a la que se quiere volver (ej. v2.0.0). La lista está en la pestaña Releases del repositorio."
         required: true
         default: "v2.0.0"
         type: string
@@ -44,20 +44,13 @@ jobs:
     name: Volver docs/ a ${{ inputs.tag }}
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ inputs.tag }}
+      TAG_ESCRITO: ${{ inputs.tag }}
       MOTIVO: ${{ inputs.motivo }}
       RAMA_BASE: main
       CARPETA: docs
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
-      - name: Validar el nombre del tag
-        run: |
-          if ! [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+){0,2}$ ]]; then
-            echo "::error::El tag '$TAG' no tiene un formato válido (ej. v1.0.0 o v2.0.0)."
-            exit 1
-          fi
-
       - name: Descargar el repositorio con historial y tags
         uses: actions/checkout@v4
         with:
@@ -65,19 +58,41 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Comprobar que el tag existe y trae el sitio
+      - name: Comprobar que la versión existe y trae el sitio
         run: |
           git fetch --tags --force origin
-          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            echo "::error::No existe el tag '$TAG'. Tags disponibles:"
-            git tag -l 'v*' --sort=-v:refname
+          # Tolerar lo que escribe una persona: espacios, "V2.0.0" o "2.0.0" → v2.0.0
+          TAG="$(echo "$TAG_ESCRITO" | tr -d '[:space:]' | tr 'V' 'v')"
+          [[ "$TAG" =~ ^[0-9] ]] && TAG="v$TAG"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+          fallar() {
+            DISPONIBLES="$(git tag -l 'v*' --sort=-v:refname | sed 's/^/- `/; s/$/`/')"
+            echo "::error::$1"
+            {
+              echo "## ❌ No se pudo restaurar"
+              echo ""
+              echo "$1"
+              echo ""
+              echo "**Versiones disponibles** (de la más reciente a la más antigua):"
+              echo ""
+              echo "${DISPONIBLES:-_(no hay versiones creadas)_}"
+              echo ""
+              echo "Vuelve a *Run workflow* y escribe una de ellas tal cual."
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 1
+          }
+
+          if ! [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            fallar "'$TAG_ESCRITO' no es un número de versión válido (ejemplo: v2.0.0)."
+          fi
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            fallar "No existe la versión '$TAG'."
           fi
           if ! git cat-file -e "$TAG:$CARPETA/index.html" 2>/dev/null; then
-            echo "::error::El tag '$TAG' no tiene $CARPETA/index.html; no se puede restaurar desde ahí."
-            exit 1
+            fallar "La versión '$TAG' no tiene $CARPETA/index.html; no se puede restaurar desde ahí."
           fi
-          echo "Tag $TAG → commit $(git rev-list -n1 "$TAG")"
+          echo "Versión $TAG → commit $(git rev-list -n1 "$TAG")"
 
       - name: Preparar identidad de Git
         run: |
@@ -119,12 +134,13 @@ jobs:
             -m "Solicitado por @${GITHUB_ACTOR} desde GitHub Actions (run ${GITHUB_RUN_ID})."
           git push -q origin "$RAMA"
 
+          MOTIVO_MD="$(printf '%s' "$MOTIVO" | sed 's/|/\\|/g')"
           cat > cuerpo_pr.md <<EOF
           ## Restaurar el sitio publicado a ${TAG}
 
           | | |
           |---|---|
-          | **Motivo** | ${MOTIVO} |
+          | **Motivo** | ${MOTIVO_MD} |
           | **Solicitado por** | @${GITHUB_ACTOR} |
           | **Lo que quedará publicado** | ${VISIBLE} |
           | **Ejecución** | ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} |
@@ -148,15 +164,21 @@ jobs:
           CAMBIOS: ${{ steps.aplicar.outputs.cambios }}
           URL_PR: ${{ steps.pr.outputs.url }}
         run: |
+          MOTIVO_MD="$(printf '%s' "$MOTIVO" | sed 's/|/\\|/g')"
           {
             echo "## Restaurar versión"
             echo ""
             echo "| Dato | Valor |"
             echo "| --- | --- |"
-            echo "| Tag solicitado | \`$TAG\` |"
-            echo "| Motivo | $MOTIVO |"
+            echo "| Versión solicitada | \`${TAG:-$TAG_ESCRITO}\` |"
+            echo "| Motivo | ${MOTIVO_MD} |"
             echo "| Lo que quedará publicado | ${VISIBLE:-n/d} |"
             echo "| ¿Hubo cambios en docs/? | ${CAMBIOS:-n/d} |"
             [ -n "$URL_PR" ] && echo "| Pull Request | $URL_PR |"
-            true
+            echo ""
+            if [ -n "$URL_PR" ]; then
+              echo "**Siguiente paso:** la coordinación abre el Pull Request, lo aprueba (*Approve*) y lo fusiona (*Merge*). Unos minutos después el sitio vuelve a la versión \`$TAG\`."
+            elif [ "$CAMBIOS" = "no" ]; then
+              echo "**No hace falta hacer nada:** el sitio ya está en la versión \`$TAG\`."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
