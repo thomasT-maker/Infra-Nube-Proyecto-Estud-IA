@@ -1,0 +1,135 @@
+# Verificar el sitio publicado (Ruta Local · Infra-Nube-Proyecto-Estud-IA)
+#
+# Comprueba que lo que ve el público en GitHub Pages sea exactamente docs/ de main
+# y que la página se vea bien (enlaza styles.css y muestra "Versión N").
+# No basta con que responda HTTP 200 (ver PROCEDIMIENTOS.md §4.1).
+#
+# Cuándo corre:
+#   - Después de cada cambio en docs/ que llega a main (espera hasta 10 min al despliegue).
+#   - Todos los días a las 8:00 (hora de Colombia), como monitoreo.
+#   - A mano: Actions → "Verificar sitio publicado" → Run workflow.
+#
+# Si falla, abre un issue "Sitio publicado con problemas" (o comenta en el que ya
+# esté abierto). Cuando el sitio vuelve a estar bien, comenta la hora y la duración
+# de la caída y cierra el issue: sirve como registro automático para B04.
+#
+# URL: se calcula sola (https://<dueño>.github.io/<repo>/). Si cambia, crear la
+# variable SITIO_URL en Settings → Secrets and variables → Actions → Variables.
+
+name: Verificar sitio publicado
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**"]
+  schedule:
+    - cron: "0 13 * * *"   # 13:00 UTC = 8:00 en Colombia
+  workflow_dispatch:
+    inputs:
+      espera:
+        description: "Minutos máximos de espera al despliegue"
+        required: false
+        default: "10"
+        type: string
+
+permissions:
+  contents: read
+  issues: write   # abrir, comentar y cerrar el issue de caída
+
+concurrency:
+  group: verificar-sitio
+  cancel-in-progress: true   # si llega otro cambio, se verifica el más reciente
+
+env:
+  TITULO_ISSUE: "🚨 Sitio publicado con problemas"
+
+jobs:
+  verificar:
+    name: Verificar sitio
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Calcular la URL del sitio
+        id: url
+        env:
+          SITIO_URL: ${{ vars.SITIO_URL }}
+        run: |
+          if [ -z "$SITIO_URL" ]; then
+            DUENO="${GITHUB_REPOSITORY_OWNER,,}"
+            SITIO_URL="https://${DUENO}.github.io/${GITHUB_REPOSITORY#*/}/"
+          fi
+          echo "valor=$SITIO_URL" >> "$GITHUB_OUTPUT"
+          echo "Sitio: $SITIO_URL"
+
+      - name: Comparar el sitio publicado con docs/
+        id: verificar
+        continue-on-error: true
+        env:
+          URL: ${{ steps.url.outputs.valor }}
+          ESPERA_MIN: ${{ inputs.espera || '10' }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          # En el chequeo diario el despliegue ya terminó: no hace falta esperar
+          if [ "$EVENTO" = "schedule" ]; then ESPERA_MIN=1; fi
+          if ! [[ "$ESPERA_MIN" =~ ^[0-9]+$ ]]; then ESPERA_MIN=10; fi
+          MAX_ESPERA=$((ESPERA_MIN * 60)) bash .github/scripts/verificar_sitio.sh "$URL" HEAD
+
+      - name: Registrar la caída en un issue
+        if: steps.verificar.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          URL: ${{ steps.url.outputs.valor }}
+          HORA: ${{ steps.verificar.outputs.hora }}
+          VERSION: ${{ steps.verificar.outputs.version }}
+          COMMIT: ${{ steps.verificar.outputs.commit }}
+          DETALLE: ${{ steps.verificar.outputs.detalle }}
+          EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          CUERPO="$(cat <<EOF
+          **Detectado:** ${HORA:-desconocida}
+          **URL:** ${URL}
+          **Commit esperado en main:** \`${COMMIT}\`
+          **Versión visible:** ${VERSION:-n/d}
+
+          **Problemas:**
+          ${DETALLE:-ver la ejecución}
+
+          **Ejecución:** ${EJECUCION}
+
+          Qué hacer: PROCEDIMIENTOS.md §4 (revert del PR que rompió el sitio, o workflow *Restaurar versión*). Este issue se cierra solo cuando el sitio vuelva a estar bien.
+          EOF
+          )"
+          NUM="$(gh issue list --state open --search "in:title \"$TITULO_ISSUE\"" --json number --jq '.[0].number')"
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "Sigue fallando.
+
+          $CUERPO"
+            echo "Comentado en el issue #$NUM"
+          else
+            gh issue create --title "$TITULO_ISSUE" --body "$CUERPO"
+          fi
+
+      - name: Cerrar el issue si el sitio se recuperó
+        if: steps.verificar.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HORA: ${{ steps.verificar.outputs.hora }}
+          VERSION: ${{ steps.verificar.outputs.version }}
+        run: |
+          NUM="$(gh issue list --state open --search "in:title \"$TITULO_ISSUE\"" --json number --jq '.[0].number')"
+          [ -z "$NUM" ] && { echo "No hay caídas abiertas."; exit 0; }
+          ABIERTO="$(gh issue view "$NUM" --json createdAt --jq '.createdAt')"
+          SEG=$(( $(date +%s) - $(date -d "$ABIERTO" +%s) ))
+          DURACION="$((SEG / 3600)) h $(((SEG % 3600) / 60)) min"
+          gh issue close "$NUM" --comment "✅ Sitio recuperado a las **${HORA}** con **${VERSION}**.
+          Tiempo desde que se detectó la caída: **${DURACION}** (incluye el despliegue de Pages)."
+          echo "Issue #$NUM cerrado. Duración: $DURACION"
+
+      - name: Marcar la ejecución como fallida
+        if: steps.verificar.outcome == 'failure'
+        run: |
+          echo "::error::El sitio publicado no está bien. Revisar el issue abierto."
+          exit 1
