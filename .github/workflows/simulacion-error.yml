@@ -1,3 +1,10 @@
+# Simulación automática de errores (demostración)
+#
+# Simula, DENTRO DEL RUNNER, que se borra index.html y que se recupera desde una
+# copia. No toca el sitio publicado, docs/ ni Google Drive: sirve para explicar
+# la idea de detectar y recuperar, no como evidencia de B04/B06.
+# La recuperación real del sitio se hace con "Restaurar versión" y queda
+# registrada por "Verificar sitio publicado".
 
 name: Simulacion automatica de errores
 
@@ -7,9 +14,13 @@ on:
     branches:
       - simulacion-error
 
+# No necesita acceso al repositorio: el token queda sin permisos.
+permissions: {}
+
 jobs:
   prueba-error:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Preparar entorno
