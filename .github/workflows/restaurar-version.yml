@@ -1,0 +1,162 @@
+# Restaurar versión publicada (Ruta Local · Infra-Nube-Proyecto-Estud-IA)
+#
+# Devuelve la carpeta docs/ (lo único que publica GitHub Pages) al contenido exacto
+# de un tag y abre un Pull Request hacia main. El resto del repositorio
+# (documentacion/, evidencias, scripts/, sitio_v1/, sitio_v2/, README) NO se toca.
+#
+# Uso: Actions → "Restaurar versión" → Run workflow → escribir el tag → Run.
+#
+# Respeta las reglas del repositorio:
+#   - proteger-main: el PR lo crea github-actions[bot]; un revisor (p. ej. el admin)
+#     lo aprueba y lo fusiona. Pages publica en ~30 s después del merge.
+#   - proteger-versiones: el workflow solo LEE los tags, nunca los crea ni los mueve.
+#
+# Requisito (una vez, lo hace el admin):
+#   Settings → Actions → General → Workflow permissions →
+#   marcar "Allow GitHub Actions to create and approve pull requests" → Save.
+
+name: Restaurar versión
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag al que se quiere volver (ej. v1.0.0, v2.0.0)"
+        required: true
+        default: "v2.0.0"
+        type: string
+      motivo:
+        description: "Motivo de la restauración (queda en el commit y en el PR)"
+        required: true
+        default: "Restauración manual del sitio publicado"
+        type: string
+
+permissions:
+  contents: write        # crear la rama de restauración
+  pull-requests: write   # abrir el Pull Request
+
+concurrency:
+  group: restaurar-version
+  cancel-in-progress: false
+
+jobs:
+  restaurar:
+    name: Volver docs/ a ${{ inputs.tag }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      MOTIVO: ${{ inputs.motivo }}
+      RAMA_BASE: main
+      CARPETA: docs
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Validar el nombre del tag
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error::El tag '$TAG' no tiene un formato válido (ej. v1.0.0 o v2.0.0)."
+            exit 1
+          fi
+
+      - name: Descargar el repositorio con historial y tags
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RAMA_BASE }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Comprobar que el tag existe y trae el sitio
+        run: |
+          git fetch --tags --force origin
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::error::No existe el tag '$TAG'. Tags disponibles:"
+            git tag -l 'v*' --sort=-v:refname
+            exit 1
+          fi
+          if ! git cat-file -e "$TAG:$CARPETA/index.html" 2>/dev/null; then
+            echo "::error::El tag '$TAG' no tiene $CARPETA/index.html; no se puede restaurar desde ahí."
+            exit 1
+          fi
+          echo "Tag $TAG → commit $(git rev-list -n1 "$TAG")"
+
+      - name: Preparar identidad de Git
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Reemplazar docs/ por el contenido del tag
+        id: aplicar
+        run: |
+          # Solo la carpeta publicada: se borra y se trae exacta desde el tag
+          git rm -rq --ignore-unmatch "$CARPETA"
+          git checkout "$TAG" -- "$CARPETA"
+          git add -A "$CARPETA"
+
+          if git diff --cached --quiet; then
+            echo "cambios=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::$CARPETA/ en $RAMA_BASE ya es idéntica a $TAG. No hay nada que restaurar."
+          else
+            echo "cambios=si" >> "$GITHUB_OUTPUT"
+            echo "Archivos que cambian:"
+            git diff --cached --stat
+          fi
+
+          # Versión visible en la página (texto "Versión N" del cuerpo y marca vX.Y.Z del pie, si existe)
+          VISIBLE="$(grep -oE 'Versión [0-9]+' "$CARPETA/index.html" | head -1 || true)"
+          PIE="$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' "$CARPETA/index.html" | head -1 || true)"
+          echo "visible=${VISIBLE:-no indicada}${PIE:+ ($PIE)}" >> "$GITHUB_OUTPUT"
+
+      - name: Crear la rama de restauración y abrir el Pull Request
+        id: pr
+        if: steps.aplicar.outputs.cambios == 'si'
+        env:
+          VISIBLE: ${{ steps.aplicar.outputs.visible }}
+        run: |
+          RAMA="restauracion/${TAG}-${GITHUB_RUN_ID}"
+          git switch -c "$RAMA"
+          git commit -q -m "Restaura $CARPETA/ desde $TAG" \
+            -m "Motivo: $MOTIVO" \
+            -m "Solicitado por @${GITHUB_ACTOR} desde GitHub Actions (run ${GITHUB_RUN_ID})."
+          git push -q origin "$RAMA"
+
+          cat > cuerpo_pr.md <<EOF
+          ## Restaurar el sitio publicado a ${TAG}
+
+          | | |
+          |---|---|
+          | **Motivo** | ${MOTIVO} |
+          | **Solicitado por** | @${GITHUB_ACTOR} |
+          | **Lo que quedará publicado** | ${VISIBLE} |
+          | **Ejecución** | ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} |
+
+          Este PR deja la carpeta \`${CARPETA}/\` idéntica al tag \`${TAG}\`. No toca la documentación, las evidencias ni los tags.
+
+          **Antes de aprobar:** revisar en *Files changed* que solo cambia \`${CARPETA}/\`.
+          **Después del merge:** esperar el despliegue de Pages en *Actions* (~30 s), verificar la URL en ventana privada y registrar las horas en la bitácora.
+          EOF
+
+          URL_PR="$(gh pr create --base "$RAMA_BASE" --head "$RAMA" \
+                     --title "Restaurar sitio a $TAG" --body-file cuerpo_pr.md)"
+          rm -f cuerpo_pr.md
+          echo "url=$URL_PR" >> "$GITHUB_OUTPUT"
+          echo "Pull Request creado: $URL_PR"
+
+      - name: Resumen
+        if: always()
+        env:
+          VISIBLE: ${{ steps.aplicar.outputs.visible }}
+          CAMBIOS: ${{ steps.aplicar.outputs.cambios }}
+          URL_PR: ${{ steps.pr.outputs.url }}
+        run: |
+          {
+            echo "## Restaurar versión"
+            echo ""
+            echo "| Dato | Valor |"
+            echo "| --- | --- |"
+            echo "| Tag solicitado | \`$TAG\` |"
+            echo "| Motivo | $MOTIVO |"
+            echo "| Lo que quedará publicado | ${VISIBLE:-n/d} |"
+            echo "| ¿Hubo cambios en docs/? | ${CAMBIOS:-n/d} |"
+            [ -n "$URL_PR" ] && echo "| Pull Request | $URL_PR |"
+            true
+          } >> "$GITHUB_STEP_SUMMARY"
