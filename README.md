@@ -23,6 +23,7 @@ documentacion/     Procedimientos, permisos, esquema y bitácora de pruebas
 
 ## Documentación
 
+- **[Guía del equipo de Ruta Local: actualizar, aprobar y recuperar el sitio desde el navegador](documentacion/GUIA_EQUIPO.md)** ← empezar aquí
 - [Procedimientos: publicar, actualizar, respaldar y recuperar](documentacion/PROCEDIMIENTOS.md)
 - [Permisos: lectura, actualización y administración](documentacion/PERMISOS.md)
 - [Esquema de infraestructura](documentacion/ESQUEMA.md)
