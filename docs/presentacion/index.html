@@ -3,114 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruta Local · Presentación (5 min)</title>
+<title>Pitch Ruta Local · 3 minutos</title>
 <style>
   :root{
-    --bg:#0f1424; --panel:#182036; --panel2:#1f2947; --line:#32406a;
-    --text:#eef1f8; --muted:#aab4cc; --accent:#b966d8; --accent-d:#7b2691;
-    --ok:#4cc9a7; --warn:#f2b84b;
+    --bg:#F4F6F4; --surface:#FFFFFF; --ink:#16211D; --muted:#56655F; --line:#D5DDD9;
+    --teal:#0E7466; --teal-s:#E1F0EC; --org:#C2410C; --org-s:#FBE9DF; --ok:#2F7D3A;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#070a14;color:var(--text);
-    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;overflow:hidden}
-
-  /* Escenario fijo 1280x720 que se escala a la ventana */
-  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;
-    transform-origin:center center;background:var(--bg);overflow:hidden;
-    box-shadow:0 0 60px rgba(0,0,0,.6)}
-  .slide{position:absolute;inset:0;padding:56px 72px 64px;display:none;flex-direction:column}
+  html,body{height:100%;background:#DDE3E0;color:var(--ink);font-family:Calibri,Carlito,"Segoe UI",system-ui,Arial,sans-serif;overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:var(--bg);overflow:hidden;box-shadow:0 0 50px rgba(0,0,0,.18)}
+  .slide{position:absolute;inset:0;padding:38px 64px 0;display:none;flex-direction:column}
   .slide.active{display:flex}
   .slide .notes{display:none}
-  .kicker{font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px}
-  h1{font-size:92px;line-height:1.02;font-weight:800;letter-spacing:-.02em}
-  h2{font-size:46px;line-height:1.12;font-weight:800;margin-bottom:26px;letter-spacing:-.01em}
-  p,li{font-size:27px;line-height:1.38}
-  .muted{color:var(--muted)}
-  .accent{color:var(--accent)}
-  .ok{color:var(--ok)}
-  .warn{color:var(--warn)}
-  .grow{flex:1}
-  .foot{position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;
-    font-size:16px;color:#7f8aa8}
+  .kicker{font-size:16px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  h1{font-size:40px;line-height:1.1;font-weight:700;margin:12px 0 26px}
+  .foot{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 24px}
+  ul{list-style:none}
+  li{position:relative;padding-left:18px;margin-bottom:7px;line-height:1.3}
+  li::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+  code{font-family:Consolas,monospace;font-size:.92em}
 
-  /* Portada */
-  .cover{justify-content:center}
-  .cover .sub{font-size:36px;color:var(--text);margin-top:26px;max-width:920px;line-height:1.25}
-  .cover .meta{margin-top:44px;font-size:24px;color:var(--muted)}
-  .cover .bar{width:120px;height:8px;background:var(--accent);border-radius:4px;margin-bottom:30px}
+  /* Diapositiva 1 */
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:38px}
+  .ba .card{border:0;min-height:300px;padding:26px 30px}
+  .before{background:var(--org-s)} .after{background:var(--teal-s)}
+  .ba h3{font-size:24px;margin-bottom:14px}
+  .before h3{color:var(--org)} .after h3{color:var(--teal)}
+  .before li{font-size:22px;margin-bottom:10px}
+  .big{font-size:58px;font-weight:700;color:var(--teal);line-height:1.1}
+  .after p{font-size:24px;margin:10px 0 16px}
+  .after .cost{font-size:22px;font-weight:700;color:var(--ok)}
+  .tl-title{font-size:16px;font-weight:700;color:var(--muted);margin:40px 0 4px}
 
-  /* Columnas y tarjetas */
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 30px}
-  .card h3{font-size:30px;margin-bottom:14px}
-  .card.bad h3{color:var(--warn)}
-  .card.good h3{color:var(--ok)}
-  ul.clean{list-style:none}
-  ul.clean li{padding:7px 0 7px 38px;position:relative}
-  ul.clean li::before{content:"";position:absolute;left:4px;top:19px;width:14px;height:14px;border-radius:50%;background:var(--accent)}
-  .bad ul.clean li::before{background:var(--warn)}
-  .good ul.clean li::before{background:var(--ok)}
-  .big{font-size:84px;font-weight:800;line-height:1;color:var(--ok)}
+  /* Diapositiva 2 */
+  .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .layer{min-height:470px;padding:26px 26px}
+  .lh{display:flex;align-items:center;gap:14px;margin-bottom:18px;min-height:64px}
+  .num{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:23px}
+  .lh h3{font-size:24px;line-height:1.2}
+  .layer li{font-size:21px;margin-bottom:16px}
 
-  /* Tres roles */
-  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-  .roles .card{padding:24px 26px}
-  .roles h3{font-size:30px;margin-bottom:6px}
-  .roles .who{font-size:21px;color:var(--accent);font-weight:700;margin-bottom:12px}
-  .roles p{font-size:24px;line-height:1.32}
-  .rules{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
-  .rules .card{padding:20px 26px}
-  .rules p{font-size:23px;line-height:1.35}
-  .rules b{color:var(--ok)}
-
-  /* Tabla de pruebas */
-  table{width:100%;border-collapse:collapse;font-size:24px}
-  th{font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 14px 10px;font-weight:700}
-  td{padding:8px 14px;border-top:1px solid var(--line);vertical-align:middle}
-  td.id{font-weight:800;color:var(--accent);width:90px}
-  td.nm{font-weight:700;width:200px}
-  .chip{display:inline-block;padding:4px 14px;border-radius:999px;font-size:19px;font-weight:700;white-space:nowrap}
-  .chip.ok{background:rgba(76,201,167,.16);color:var(--ok)}
-  .chip.mid{background:rgba(242,184,75,.16);color:var(--warn)}
-  .kpis{display:flex;gap:22px;margin-bottom:18px}
-  .kpi{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 22px;display:flex;align-items:center;gap:18px}
-  .kpi .n{font-size:46px;font-weight:800;color:var(--ok);line-height:1;white-space:nowrap}
-  .kpi .t{font-size:21px;line-height:1.25;color:var(--muted)}
-
-  /* Pipeline */
-  .pipe{display:flex;align-items:stretch;gap:0;margin:6px 0 24px}
-  .step{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 14px;text-align:center;position:relative}
-  .step b{display:block;font-size:21px;margin-bottom:6px;color:var(--accent)}
-  .step span{font-size:19px;color:var(--muted);line-height:1.25;display:block}
-  .arrow{width:26px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:28px}
-  .status{display:inline-block;margin-top:6px;padding:8px 18px;border-radius:12px;background:rgba(242,184,75,.14);border:1px solid var(--warn);color:var(--warn);font-size:21px;font-weight:700}
-  .status.hecho{background:rgba(76,201,167,.14);border-color:var(--ok);color:var(--ok)}
-
-  /* Cierre */
-  .links{margin-top:12px;font-size:21px;color:var(--muted);line-height:1.5}
-  .links b{color:var(--text)}
-  .links code{color:var(--accent);font-family:Consolas,monospace}
-  .thanks{font-size:46px;font-weight:800;margin-top:12px}
+  /* Diapositiva 3 */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .stat{min-height:210px}
+  .stat .n{font-size:40px;font-weight:700;line-height:1.1;margin-bottom:10px;white-space:nowrap}
+  .stat .d{font-size:19px;color:var(--muted);line-height:1.3}
+  .value{background:var(--teal-s);border-radius:12px;padding:28px 32px;margin-top:30px;font-size:23px;line-height:1.4}
+  .value b{color:var(--teal)}
+  .close{font-size:34px;font-weight:700;font-style:italic;margin-top:34px}
+  .c-teal{color:var(--teal)} .c-org{color:var(--org)} .c-ok{color:var(--ok)}
+  .bg-teal{background:var(--teal)} .bg-org{background:var(--org)} .bg-ok{background:var(--ok)}
 
   /* Controles */
-  #progress{position:fixed;left:0;top:0;height:5px;background:var(--accent);width:0;transition:width .25s;z-index:5}
-  #hud{position:fixed;right:16px;top:12px;font-size:14px;color:#8d98b5;background:rgba(7,10,20,.7);padding:6px 12px;border-radius:10px;z-index:5;display:none}
-  #timer{position:fixed;left:16px;top:12px;font-size:22px;font-weight:700;color:var(--text);background:rgba(7,10,20,.8);padding:6px 14px;border-radius:10px;z-index:5;display:none;font-variant-numeric:tabular-nums}
-  #timer.over{color:#fff;background:#b3261e}
-  #notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(7,10,20,.96);border-top:2px solid var(--accent);
-    padding:14px 28px 18px;font-size:19px;line-height:1.5;color:#dbe1f0;display:none;z-index:6}
-  #notes b{color:var(--accent)}
-  body.show-hud #hud{display:block}
-  body.show-timer #timer{display:block}
-  body.show-notes #notes{display:block}
+  #progress{position:fixed;left:0;top:0;height:5px;background:var(--teal);width:0;transition:width .25s;z-index:5}
+  #hud{position:fixed;right:16px;top:12px;font-size:14px;color:#fff;background:rgba(22,33,29,.8);padding:6px 12px;border-radius:10px;z-index:5;display:none}
+  #timer{position:fixed;left:16px;top:12px;font-size:22px;font-weight:700;color:#fff;background:rgba(22,33,29,.85);padding:6px 14px;border-radius:10px;z-index:5;display:none;font-variant-numeric:tabular-nums}
+  #timer.over{background:#b3261e}
+  #notes{position:fixed;left:0;right:0;bottom:0;max-height:36vh;overflow:auto;background:rgba(22,33,29,.96);border-top:3px solid var(--teal);
+    padding:14px 28px 18px;font-size:18px;line-height:1.5;color:#E4EBE8;display:none;z-index:6}
+  #notes b{color:#3BBFA8} #notes i{color:#FF8A55;font-style:normal}
+  body.show-hud #hud{display:block} body.show-timer #timer{display:block} body.show-notes #notes{display:block}
   .navbtn{position:fixed;top:0;bottom:0;width:18%;z-index:4;cursor:pointer;background:none;border:0}
   #prev{left:0}#next{right:0}
-
   @media print{
     @page{size:1280px 720px;margin:0}
     html,body{overflow:visible;height:auto;background:#fff}
-    #stage{position:static;transform:none!important;width:1280px;height:auto;box-shadow:none;overflow:visible}
-    .slide{display:flex!important;position:relative;width:1280px;height:720px;page-break-after:always;break-after:page}
+    #stage{position:static;transform:none!important;height:auto;box-shadow:none;overflow:visible}
+    .slide{display:flex!important;position:relative;width:1280px;height:720px;break-after:page}
     #progress,#hud,#timer,#notes,.navbtn{display:none!important}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
@@ -119,203 +79,88 @@
 <body>
 <div id="progress"></div>
 <div id="timer">0:00</div>
-<div id="hud">← → o espacio: avanzar · N notas · T cronómetro · F pantalla completa · Inicio/Fin</div>
+<div id="hud">← → o espacio: avanzar · N notas · T cronómetro · F pantalla completa</div>
 <button class="navbtn" id="prev" aria-label="Diapositiva anterior"></button>
 <button class="navbtn" id="next" aria-label="Diapositiva siguiente"></button>
 
 <div id="stage">
 
-  <!-- 1. PORTADA · 0:00–0:25 -->
-  <section class="slide cover">
-    <div class="bar"></div>
-    <div class="kicker">Hackatón EstudIA · Nube e infraestructura (nivel básico)</div>
-    <h1>Ruta Local</h1>
-    <p class="sub">Publicar, actualizar y respaldar un sitio web <span class="accent">sin gastar un peso</span> y sin perder el control de los cambios.</p>
-    <p class="meta">Thomas Taborda Castañeda y equipo · Caso ficticio, contenido sintético</p>
-    <aside class="notes"><b>0:00 – 0:25 · Portada.</b> Buenas, somos el equipo de Ruta Local, una organización ficticia del reto de nube e infraestructura. En 5 minutos les cuento qué montamos, cómo lo protegimos y qué probamos. Todo el contenido es sintético y el costo fue cero.</aside>
-  </section>
-
-  <!-- 2. PROBLEMA Y SOLUCIÓN · 0:25–1:10 -->
+  <!-- 1 · GANCHO Y PROBLEMA · 0:00–0:50 -->
   <section class="slide">
-    <div class="kicker">El reto</div>
-    <h2>De versiones sueltas a una sola dirección confiable</h2>
-    <div class="cols">
-      <div class="card bad">
-        <h3>El problema</h3>
-        <ul class="clean">
-          <li>El catálogo circula por mensajería y no hay una dirección única.</li>
-          <li>Un cambio mal hecho puede quedar publicado.</li>
-          <li>Si algo falla, no hay una copia fuera del servicio.</li>
-        </ul>
-      </div>
-      <div class="card good">
-        <h3>Nuestra solución</h3>
-        <ul class="clean">
-          <li><b>GitHub Pages:</b> una URL única con HTTPS.</li>
-          <li><b>Git y tags:</b> <code>v1.0.0</code> y <code>v2.0.0</code> son puntos de recuperación.</li>
-          <li><b>Google Drive:</b> copia independiente con huellas SHA-256.</li>
-          <li>Costo del ejercicio: <b class="ok">$0</b>.</li>
-        </ul>
-      </div>
+    <div class="kicker">El problema</div>
+    <h1>¿Cuál es la versión correcta del catálogo?</h1>
+    <div class="ba">
+      <div class="card before"><h3>Antes</h3><ul>
+        <li>El catálogo circulaba como archivos por correo y mensajería</li>
+        <li>Los aliados veían información vieja</li>
+        <li>Un error no se podía deshacer</li>
+        <li>Todo dependía de quién sabía dónde estaba el archivo</li></ul></div>
+      <div class="card after"><h3>Ahora</h3>
+        <div class="big">Una URL</div>
+        <p>y un número de versión en el pie de la página.</p>
+        <div class="cost">Costo de infraestructura: $0</div></div>
     </div>
-    <div class="foot"><span>Ruta Local</span><span>2 / 7</span></div>
-    <aside class="notes"><b>0:25 – 1:10 · Problema y solución.</b> El problema de fondo: las versiones del catálogo andaban por mensajería y nadie tenía una dirección única. Elegimos GitHub Pages porque es gratis para repos públicos, da HTTPS y no pide tarjeta. Git guarda cada versión y los tags marcan dos puntos de recuperación. Aparte, una copia en Drive por si GitHub falla.</aside>
-  </section>
-
-  <!-- 3. ARQUITECTURA · 1:10–2:00 -->
-  <section class="slide">
-    <div class="kicker">Arquitectura</div>
-    <h2 style="margin-bottom:6px">Cómo se conectan las piezas</h2>
-    <svg viewBox="0 0 1136 440" width="1136" height="440" role="img" aria-label="Diagrama de la arquitectura: visitantes leen GitHub Pages; el colaborador propone cambios por Pull Request, el revisor aprueba, el repositorio despliega en Pages y respalda en Google Drive">
-      <defs>
-        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#b966d8"/>
-        </marker>
-        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#aab4cc"/>
-        </marker>
-      </defs>
-      <style>
-        .nb{fill:#182036;stroke:#32406a;stroke-width:2}
-        .nb.hi{fill:#2a1a3a;stroke:#b966d8}
-        .nb.gd{fill:#12302b;stroke:#4cc9a7}
-        .t1{fill:#eef1f8;font-size:21px;font-weight:700;text-anchor:middle}
-        .t2{fill:#aab4cc;font-size:17px;text-anchor:middle}
-        .lb{fill:#aab4cc;font-size:17px}
-        .ln{stroke:#b966d8;stroke-width:3;fill:none}
-        .ld{stroke:#aab4cc;stroke-width:2.5;fill:none;stroke-dasharray:8 7}
-      </style>
-
-      <rect class="nb" x="10" y="20" width="250" height="76" rx="14"/>
-      <text class="t1" x="135" y="53">Visitantes</text><text class="t2" x="135" y="78">navegador, sin sesión</text>
-
-      <rect class="nb hi" x="440" y="20" width="270" height="76" rx="14"/>
-      <text class="t1" x="575" y="53">GitHub Pages</text><text class="t2" x="575" y="78">publica docs/ de main</text>
-
-      <rect class="nb hi" x="440" y="190" width="270" height="96" rx="14"/>
-      <text class="t1" x="575" y="226">Repositorio GitHub</text><text class="t2" x="575" y="251">main protegida + tags v*</text><text class="t2" x="575" y="273">Actions: respaldo automático</text>
-
-      <rect class="nb gd" x="866" y="190" width="260" height="96" rx="14"/>
-      <text class="t1" x="996" y="226">Google Drive</text><text class="t2" x="996" y="251">copia independiente</text><text class="t2" x="996" y="273">ZIP + huella SHA-256</text>
-
-      <rect class="nb" x="10" y="170" width="250" height="66" rx="14"/>
-      <text class="t1" x="135" y="199">Colaborador</text><text class="t2" x="135" y="223">propone el cambio</text>
-      <rect class="nb" x="10" y="264" width="250" height="66" rx="14"/>
-      <text class="t1" x="135" y="293">Revisor</text><text class="t2" x="135" y="317">aprueba el PR</text>
-
-      <rect class="nb" x="440" y="356" width="270" height="70" rx="14"/>
-      <text class="t1" x="575" y="387">Admin (dueño)</text><text class="t2" x="575" y="411">reglas, permisos, secretos</text>
-
-      <!-- flechas -->
-      <path class="ln" d="M262 58 H436" marker-end="url(#ar)"/>
-      <text class="lb" x="278" y="48">lectura · HTTPS</text>
-
-      <path class="ln" d="M262 203 H436" marker-end="url(#ar)"/>
-      <text class="lb" x="272" y="192">rama + Pull Request</text>
-      <path class="ln" d="M262 297 L360 297 L360 262 L436 262" marker-end="url(#ar)"/>
-
-      <path class="ln" d="M575 188 V100" marker-end="url(#ar)"/>
-      <text class="lb" x="588" y="150">despliegue automático</text>
-
-      <path class="ln" d="M712 238 H862" marker-end="url(#ar)"/>
-      <text class="lb" x="728" y="226">respaldo</text>
-
-      <path class="ld" d="M996 188 C996 90 900 58 714 58" marker-end="url(#ar2)"/>
-      <text class="lb" x="730" y="44">si GitHub falla: restaurar y volver a publicar</text>
-
-      <path class="ln" d="M575 354 V290" marker-end="url(#ar)"/>
+    <div class="tl-title">Línea de versiones del sitio</div>
+    <svg viewBox="0 0 1152 120" width="1152" height="120" role="img" aria-label="Línea de versiones: v1.0.0 publicada, v2.0.0 con PR y aprobación, error publicado en B04, v2.0.0 restaurada en 3 minutos 57 segundos, siguiente versión">
+      <style>.lb{font:700 17px Calibri,Carlito,Arial,sans-serif}.sb{font:14px Calibri,Carlito,Arial,sans-serif;fill:#56655F}</style>
+      <line x1="30" y1="52" x2="600" y2="52" stroke="#0E7466" stroke-width="5"/>
+      <line x1="600" y1="52" x2="870" y2="52" stroke="#C2410C" stroke-width="5" stroke-dasharray="16 12"/>
+      <line x1="870" y1="52" x2="1120" y2="52" stroke="#0E7466" stroke-width="5"/>
+      <circle cx="30" cy="52" r="14" fill="#fff" stroke="#0E7466" stroke-width="4"/>
+      <circle cx="315" cy="52" r="14" fill="#fff" stroke="#0E7466" stroke-width="4"/>
+      <circle cx="600" cy="52" r="14" fill="#C2410C" stroke="#C2410C" stroke-width="4"/>
+      <circle cx="870" cy="52" r="14" fill="#fff" stroke="#2F7D3A" stroke-width="4"/>
+      <circle cx="1120" cy="52" r="10" fill="#fff" stroke="#56655F" stroke-width="4"/>
+      <text class="lb" x="735" y="26" text-anchor="middle" fill="#C2410C">3 min 57 s</text>
+      <text class="lb" x="18" y="92" fill="#0E7466">v1.0.0</text><text class="sb" x="18" y="111">publicada</text>
+      <text class="lb" x="315" y="92" text-anchor="middle" fill="#0E7466">v2.0.0</text><text class="sb" x="315" y="111" text-anchor="middle">PR + aprobación</text>
+      <text class="lb" x="600" y="92" text-anchor="middle" fill="#C2410C">error</text><text class="sb" x="600" y="111" text-anchor="middle">publicado (B04)</text>
+      <text class="lb" x="870" y="92" text-anchor="middle" fill="#2F7D3A">v2.0.0</text><text class="sb" x="870" y="111" text-anchor="middle">restaurada</text>
+      <text class="lb" x="1132" y="92" text-anchor="end" fill="#56655F">siguiente</text><text class="sb" x="1132" y="111" text-anchor="end">versión</text>
     </svg>
-    <div class="foot"><span>Ruta Local</span><span>3 / 7</span></div>
-    <aside class="notes"><b>1:10 – 2:00 · Arquitectura.</b> De izquierda a derecha: los visitantes solo leen por HTTPS. Quien actualiza abre un Pull Request, otra cuenta lo aprueba, y al fusionar a main Pages se despliega solo (en las pruebas tardó unos 25 segundos). El admin es el único que cambia reglas y secretos. Y abajo a la derecha, la copia en Drive: la línea punteada es el plan B si GitHub falla.</aside>
+    <div class="foot"><span>Pitch Ruta Local · EstudIA · Nube e infraestructura</span><span>1 / 3</span></div>
+    <aside class="notes"><b>0:00 – 0:50 · Gancho y problema.</b> ¿Cuál es la versión correcta del catálogo? En Ruta Local nadie podía responder esa pregunta. Hoy la respuesta es una URL y un número de versión en el pie de la página. <i>[Acción: mostrar el sitio publicado con la versión del pie visible.]</i> El catálogo se compartía como archivos. Cada integrante tenía su copia y los respaldos eran manuales. Eso tiene un costo concreto: los aliados ven información vieja, un error no se puede deshacer y todo depende de la persona que sabe dónde está cada archivo.</aside>
   </section>
 
-  <!-- 4. CONTROL DE CAMBIOS · 2:00–2:45 -->
+  <!-- 2 · TRES CAPAS · 0:50–2:20 -->
   <section class="slide">
-    <div class="kicker">Seguridad y control</div>
-    <h2>Quién puede hacer qué</h2>
-    <div class="roles">
-      <div class="card"><h3>Lectura</h3><div class="who">Cualquier persona</div><p>Ve el sitio sin iniciar sesión. No puede abrir la configuración.</p></div>
-      <div class="card"><h3>Actualización</h3><div class="who">Colaborador</div><p>Crea una rama y abre un Pull Request. No publica por su cuenta.</p></div>
-      <div class="card"><h3>Administración</h3><div class="who">Admin</div><p>Aprueba, fusiona y cambia reglas, permisos y secretos.</p></div>
+    <div class="kicker">La solución</div>
+    <h1>Tres capas: publicar, verificar, recuperar</h1>
+    <div class="layers">
+      <div class="card layer"><div class="lh"><div class="num bg-teal">1</div><h3 class="c-teal">Publicar con control</h3></div><ul>
+        <li>GitHub Pages sirve <code>docs/</code> de <code>main</code></li>
+        <li>Nada entra sin PR y aprobación de otra cuenta</li>
+        <li>Tags de versión: no se borran ni se mueven</li>
+        <li>Leer: público · Actualizar: colaboradores · Administrar: dueño</li></ul></div>
+      <div class="card layer"><div class="lh"><div class="num bg-org">2</div><h3 class="c-org">Verificar automáticamente</h3></div><ul>
+        <li>Antes del merge: bloquea ZIP, PDF, secretos, enlaces rotos</li>
+        <li>Después del despliegue: compara la huella SHA-256 de lo publicado</li>
+        <li>Un sitio roto también responde HTTP 200</li>
+        <li>Si no coincide, abre un issue y mide la caída</li></ul></div>
+      <div class="card layer"><div class="lh"><div class="num bg-ok">3</div><h3 class="c-ok">Recuperar sin depender de nadie</h3></div><ul>
+        <li>Cada versión: tag + Release con ZIP y manifiesto</li>
+        <li>Copia en Google Drive, fuera del proveedor</li>
+        <li>Volver atrás: escribir la versión en un formulario</li>
+        <li>La coordinación aprueba el PR que se genera</li></ul></div>
     </div>
-    <div class="rules">
-      <div class="card"><p><b>proteger-main:</b> nada llega a <code>main</code> sin Pull Request aprobado.</p></div>
-      <div class="card"><p><b>proteger-versiones:</b> los tags <code>v*</code> no se pueden borrar. Además, cada PR pasa una <b>revisión automática</b> de archivos, enlaces y secretos.</p></div>
-    </div>
-    <div class="foot"><span>Ruta Local</span><span>4 / 7</span></div>
-    <aside class="notes"><b>2:00 – 2:45 · Control.</b> Tres niveles de permiso. Dos reglas lo sostienen: main solo cambia por Pull Request aprobado, y los tags de versión no se borran. Además, un workflow revisa cada PR: busca archivos que no deben subirse, enlaces rotos y secretos. Transparencia: dos de las cuentas son de la misma persona, así que se demuestra la separación de permisos, no de personas.</aside>
+    <div class="foot"><span>Pitch Ruta Local · EstudIA · Nube e infraestructura</span><span>2 / 3</span></div>
+    <aside class="notes"><b>0:50 – 2:20 · Tres capas.</b> La solución tiene tres capas. La primera es publicar con control. GitHub Pages sirve la carpeta docs de la rama principal. Esa rama tiene un ruleset: nada entra sin Pull Request y una aprobación de otra cuenta, y los tags de versión no se pueden borrar ni mover. Así quedan separados los tres accesos que pide el reto: leer es público y sin cuenta, actualizar es de los colaboradores y administrar es solo del dueño. La segunda capa es que las máquinas revisen. Antes del merge, un check bloquea lo que nunca debe publicarse: ZIP, PDF, secretos, enlaces rotos o una carpeta docs incompleta. Después del despliegue, otro workflow compara la huella SHA-256 de lo publicado con la del repositorio, porque en la prueba de error aprendimos que un sitio roto también responde HTTP 200. Si algo no coincide, abre un issue y lo cierra al recuperarse, con la duración de la caída medida sin cronómetro. La tercera capa es recuperar. Cada versión nueva genera su tag y una Release con un ZIP y su manifiesto de huellas, y otro workflow sube la copia a Google Drive, fuera del proveedor. Para volver atrás no hace falta terminal: se escribe la versión en un formulario, el sistema prepara el cambio y la coordinación lo aprueba.</aside>
   </section>
 
-  <!-- 5. PRUEBAS · 2:45–3:45 -->
+  <!-- 3 · EVIDENCIA Y VALOR · 2:20–3:00 -->
   <section class="slide">
-    <div class="kicker">Resultados</div>
-    <h2 style="margin-bottom:16px">Seis pruebas, con evidencia en la bitácora</h2>
-    <div class="kpis">
-      <div class="kpi"><div class="n">≈ 4 min</div><div class="t">de un error publicado a la versión correcta (B04)</div></div>
-      <div class="kpi"><div class="n">28 min</div><div class="t">para que una integrante no administradora repitiera la recuperación (B06)</div></div>
+    <div class="kicker">Evidencia y valor</div>
+    <h1>Lo probamos: recuperación en minutos</h1>
+    <div class="stats">
+      <div class="card stat"><div class="n c-org">3 min 57 s</div><div class="d">de error publicado a versión correcta en línea (B04)</div></div>
+      <div class="card stat"><div class="n c-teal">28 min</div><div class="d">recuperación por una no administradora, solo con la documentación (B06)</div></div>
+      <div class="card stat"><div class="n c-teal">2 rechazos</div><div class="d">push directo a main y borrado de un tag, bloqueados (B05)</div></div>
+      <div class="card stat"><div class="n c-ok">$0</div><div class="d">costo de infraestructura: Pages gratis, sin dominio ni tarjeta</div></div>
     </div>
-    <table>
-      <tr><th>#</th><th>Prueba</th><th>Qué se comprobó</th><th>Resultado</th></tr>
-      <tr><td class="id">B01</td><td class="nm">Publicación</td><td>v1 visible en la URL pública, también sin sesión</td><td><span class="chip ok">Cumple</span></td></tr>
-      <tr><td class="id">B02</td><td class="nm">Actualización</td><td>v2 publicada por PR aprobado; tag v2.0.0</td><td><span class="chip ok">Cumple</span></td></tr>
-      <tr><td class="id">B03</td><td class="nm">Respaldo</td><td>ZIP en Drive con huellas iguales a las del tag</td><td><span class="chip ok">Cumple*</span></td></tr>
-      <tr><td class="id">B04</td><td class="nm">Recuperación</td><td>Error corregido con <i>revert</i> por PR</td><td><span class="chip ok">Cumple</span></td></tr>
-      <tr><td class="id">B05</td><td class="nm">Permisos</td><td>Commit directo y borrado de tag bloqueados</td><td><span class="chip mid">Parcial</span></td></tr>
-      <tr><td class="id">B06</td><td class="nm">Repetibilidad</td><td>Otra persona siguió solo la documentación</td><td><span class="chip ok">Cumple</span></td></tr>
-    </table>
-    <div class="foot"><span>Según la bitácora. * B03: quedaban pendientes la carpeta en Drive y compartirla con el equipo.</span><span>5 / 7</span></div>
-    <aside class="notes"><b>2:45 – 3:45 · Pruebas.</b> Dos números: la recuperación tomó unos 4 minutos y una compañera no administradora la repitió siguiendo solo la documentación, en 28 minutos. Eso nos dijo que el procedimiento funciona y también qué aclarar: el hash del merge y el editor Vim. Sinceridad: B05 quedó parcial porque falta evidencia de lectura sin sesión y del número de aprobaciones exigidas.</aside>
-  </section>
-
-  <!-- 6. RESPALDO AUTOMÁTICO · 3:45–4:30 -->
-  <section class="slide">
-    <div class="kicker">Automatización</div>
-    <h2 style="margin-bottom:20px">Respaldo automático a Drive con GitHub Actions</h2>
-    <div class="pipe">
-      <div class="step"><b>1 · Disparo</b><span>cambio en docs/ o ejecución manual</span></div><div class="arrow">›</div>
-      <div class="step"><b>2 · Versión</b><span>archivos del tag, con <code>git show</code></span></div><div class="arrow">›</div>
-      <div class="step"><b>3 · Respaldo</b><span><code>herramientas.py</code> y manifiesto SHA-256</span></div><div class="arrow">›</div>
-      <div class="step"><b>4 · ZIP</b><span>ZIP y su huella <code>.sha256</code></span></div><div class="arrow">›</div>
-      <div class="step"><b>5 · Drive</b><span><code>rclone copy</code> y <code>rclone check</code></span></div>
-    </div>
-    <ul class="clean">
-      <li>El acceso a Drive vive en un <b>secreto</b>, dentro de un <i>environment</i> que solo usa la rama <code>main</code>.</li>
-      <li>Permisos mínimos (<code>contents: read</code>) y la versión escrita a mano se valida antes de usarse.</li>
-      <li>Se restaura con un comando y se comprueba contra la huella.</li>
-    </ul>
-    <!-- EDITAR TRAS LA PRIMERA EJECUCIÓN: cambiar la clase a "status hecho" y el texto -->
-    <div><span class="status">Estado: workflow en main · primera ejecución por verificar</span></div>
-    <div class="foot"><span>Ruta Local</span><span>6 / 7</span></div>
-    <aside class="notes"><b>3:45 – 4:30 · Automatización.</b> Pasamos del respaldo manual a uno automático: el workflow toma los archivos de una versión, genera el manifiesto con huellas, comprime, sube a Drive con rclone y verifica que lo subido coincide. El acceso a Drive es un secreto restringido a main. <i>Antes de presentar, actualiza el cuadro de estado en esta diapositiva con el resultado real de la ejecución.</i></aside>
-  </section>
-
-  <!-- 7. LECCIONES Y CIERRE · 4:30–5:00 -->
-  <section class="slide">
-    <div class="kicker">Cierre</div>
-    <h2 style="margin-bottom:14px">Lo aprendido y lo que sigue</h2>
-    <div class="cols" style="flex:0 0 auto;gap:22px">
-      <div class="card">
-        <h3 class="warn">Limitaciones</h3>
-        <ul class="clean" style="font-size:24px">
-          <li style="font-size:24px">El repositorio debe ser público.</li>
-          <li style="font-size:24px">La caché de Pages tarda hasta unos 10 min.</li>
-          <li style="font-size:24px">El acceso a Drive de prueba vence cada 7 días.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3 class="ok">Próximos pasos</h3>
-        <ul class="clean" style="font-size:24px">
-          <li style="font-size:24px">Organización con roles Read, Write y Admin.</li>
-          <li style="font-size:24px">Verificar la URL después de cada despliegue.</li>
-          <li style="font-size:24px">Restaurar una versión con un workflow.</li>
-        </ul>
-      </div>
-    </div>
-    <p style="font-size:24px;margin-top:16px"><b class="accent">Lección clave:</b> respaldar desde el <b>tag</b>, no desde <code>main</code>, que cambia con cada fusión.</p>
-    <div class="links"><b>Sitio:</b> <code>thomast-maker.github.io/Infra-Nube-Proyecto-Estud-IA</code><br><b>Repositorio:</b> <code>github.com/thomasT-maker/Infra-Nube-Proyecto-Estud-IA</code></div>
-    <div class="thanks">Gracias · ¿Preguntas?</div>
-    <div class="foot"><span>Ruta Local</span><span>7 / 7</span></div>
-    <aside class="notes"><b>4:30 – 5:00 · Cierre.</b> Limitaciones: repo público, caché de unos 10 minutos y un acceso a Drive de prueba que vence. Siguiente: pasar a una organización con roles separados y automatizar la verificación y la restauración. La lección que más nos sirvió: respaldar desde el tag, porque en una prueba main estaba roto y habríamos guardado la versión equivocada. Gracias.</aside>
+    <div class="value"><b>No entregamos una página, entregamos un proceso:</b> una dirección única, cambios revisados, versiones que no se pierden, una copia fuera del proveedor y recuperación en minutos, operable por alguien no técnico.</div>
+    <div class="close">Ruta Local ya no depende de quién tiene el archivo bueno.</div>
+    <div class="foot"><span>Pitch Ruta Local · EstudIA · Nube e infraestructura</span><span>3 / 3</span></div>
+    <aside class="notes"><b>2:20 – 3:00 · Evidencia y cierre.</b> Lo probamos. Publicamos un error a propósito y la versión correcta volvió a estar en línea en 3 minutos 57 segundos. Una integrante que no es administradora repitió la recuperación solo con la documentación. Sus tropiezos, el editor Vim y encontrar el hash del merge, son justo lo que eliminamos con el formulario de restauración. GitHub rechazó tanto el push directo a la rama principal como el borrado de un tag. Lo que entregamos no es una página, es un proceso: una dirección única, cambios revisados, versiones que no se pierden, una copia fuera del proveedor y recuperación en minutos, que puede operar alguien no técnico. Y es portable: si mañana GitHub falla, el ZIP de Drive se valida con su huella y se publica en cualquier alojamiento estático. Ruta Local ya no depende de quién tiene el archivo bueno. <i>[Antes de presentar: confirmar que Verificar sitio, Publicar versión y Respaldo en Drive corrieron en verde; si no, presentarlos como diseñados, no como medidos.]</i></aside>
   </section>
 
 </div>
@@ -350,10 +195,10 @@
       t0 = Date.now();
       tick = setInterval(function(){
         var s = Math.round((Date.now()-t0)/1000);
-        timer.textContent = fmt(s) + ' / 5:00';
-        timer.classList.toggle('over', s > 300);
+        timer.textContent = fmt(s) + ' / 3:00';
+        timer.classList.toggle('over', s > 180);
       }, 500);
-      timer.textContent = '0:00 / 5:00';
+      timer.textContent = '0:00 / 3:00';
     } else { clearInterval(tick); timer.classList.remove('over'); }
   }
   function fs(){
