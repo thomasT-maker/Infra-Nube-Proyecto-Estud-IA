@@ -90,22 +90,27 @@ Cuando llegan archivos nuevos completos (`index.html` y/o `styles.css`).
 **Qué pasa después, solo:**
 - En 1 a 3 minutos el sitio público muestra el cambio.
 - El sistema comprueba que el sitio publicado esté bien. Si no, llega un aviso (receta 6).
-- Si el pie tiene un número de versión nuevo, se crea esa versión en **Releases** con su copia de respaldo (receta 4).
+- Se guarda una copia de respaldo en Google Drive ([receta 4](#receta-4--comprobar-la-copia-de-respaldo-en-drive)).
+- Si el pie tiene un número de versión nuevo, esa versión aparece en **Releases** y queda disponible para volver a ella (receta 5).
 
 > Quien propone un cambio **no puede aprobar el suyo**. Siempre lo aprueba otra persona.
 
 > 📷 *Captura pendiente: botones "Approve" y "Merge pull request".*
 
-## Receta 4 · Guardar la copia de respaldo en Drive
+## Receta 4 · Comprobar la copia de respaldo en Drive
 
-Se hace **cada vez que se publica una versión nueva**. Así hay una copia fuera de GitHub por si GitHub falla.
+**No hay que subir nada a mano.** Cada vez que se publica un cambio, el sistema guarda una copia en Google Drive, fuera de GitHub, por si GitHub falla. Solo hay que comprobar que llegó (coordinación, después de cada publicación):
 
-1. En el repositorio, a la derecha, clic en **Releases** (o pestaña *Code* → *Releases*).
-2. Abrir la versión más reciente (por ejemplo **Versión 2.1.0**).
-3. En **Assets**, descargar `respaldo_v2.1.0.zip`.
-4. Subir ese ZIP a la carpeta de Google Drive **"Ruta Local - Respaldos (EstudIA)"**. No hace falta descomprimirlo.
+1. Pestaña **Actions** → a la izquierda, **Respaldo en Drive** → la ejecución más reciente debe tener ✅.
+2. En Google Drive, abrir la carpeta **`Respaldos-Actions`**: debe aparecer un archivo nuevo `respaldo_….zip` con la fecha y la hora de la publicación.
 
-> 📷 *Captura pendiente: página de una Release con el ZIP.*
+**Si la ejecución salió ❌ o el archivo no está en Drive:**
+1. En el repositorio, a la derecha, clic en **Releases** → abrir la versión más reciente.
+2. En **Assets**, descargar `respaldo_vX.Y.Z.zip`.
+3. Subir ese ZIP a mano a la carpeta `Respaldos-Actions` de Drive. No hace falta descomprimirlo.
+4. Avisar a la persona administradora para que revise el respaldo automático.
+
+> 📷 *Captura pendiente: ejecución de "Respaldo en Drive" en verde y la carpeta de Drive con el ZIP.*
 
 ## Receta 5 · Volver a una versión anterior (si algo salió mal)
 
@@ -169,6 +174,7 @@ El número del pie tiene tres partes: **v2.1.0**.
 | La revisión automática sale ❌ | **Details** → leer el mensaje → corregir en la misma propuesta (abrir el archivo desde la pestaña *Files changed* → *Edit file*) |
 | No aparece el botón **Approve** | Nadie puede aprobar su propia propuesta: debe hacerlo otra persona |
 | El sitio sigue mostrando lo anterior | Esperar 10 minutos y abrirlo en ventana privada |
+| **Respaldo en Drive** sale ❌ en Actions | Subir a mano el ZIP de **Releases** ([receta 4](#receta-4--comprobar-la-copia-de-respaldo-en-drive)) y avisar a la persona administradora |
 | No se encuentra la versión al restaurar | Mirar la lista en **Releases** y escribirla igual (por ejemplo `v2.0.0`) |
 | GitHub no funciona | Avisar a la persona administradora: tiene la copia de Drive y el [procedimiento técnico](PROCEDIMIENTOS.md#45-si-github-falla-por-completo) |
 

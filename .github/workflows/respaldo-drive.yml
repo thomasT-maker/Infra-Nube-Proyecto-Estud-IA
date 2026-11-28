@@ -144,22 +144,34 @@ jobs:
         run: rm -f "${RUNNER_TEMP}/rclone.conf"
 
       - name: Resumen
+        # Siempre, para que también quede constancia cuando la subida falla.
+        if: always()
         env:
           REF: ${{ steps.version.outputs.ref }}
           COMMIT: ${{ steps.version.outputs.commit }}
           CARPETA: ${{ steps.respaldo.outputs.carpeta }}
           ZIP: ${{ steps.zip.outputs.zip }}
+          ESTADO: ${{ job.status }}
         run: |
           {
-            echo "## Respaldo en Drive"
+            if [ "$ESTADO" = "success" ]; then
+              echo "## ✅ Respaldo en Drive"
+            else
+              echo "## ❌ Respaldo en Drive: no se completó"
+              echo ""
+              echo "El ZIP **no** quedó confirmado en Drive. Revisar el paso en rojo de esta ejecución."
+              echo "Mientras tanto: descargar el ZIP de la versión en **Releases** y subirlo a mano a \`Respaldos-Actions\`."
+            fi
             echo ""
             echo "| Dato | Valor |"
             echo "|---|---|"
-            echo "| Versión | \`${REF}\` |"
-            echo "| Commit | \`${COMMIT}\` |"
-            echo "| Archivo en Drive | \`Respaldos-Actions/${ZIP}\` |"
-            echo "| Carpeta para restaurar | \`${CARPETA}\` |"
-            echo ""
-            echo "Restaurar: descomprimir el ZIP en la raíz del repo y ejecutar"
-            echo "\`python scripts/herramientas.py restaurar --respaldo ${CARPETA}\`"
+            echo "| Versión | \`${REF:-n/d}\` |"
+            echo "| Commit | \`${COMMIT:-n/d}\` |"
+            echo "| Archivo en Drive | \`Respaldos-Actions/${ZIP:-n/d}\` |"
+            echo "| Carpeta para restaurar | \`${CARPETA:-n/d}\` |"
+            if [ "$ESTADO" = "success" ]; then
+              echo ""
+              echo "Restaurar: descomprimir el ZIP en la raíz del repo y ejecutar"
+              echo "\`python scripts/herramientas.py restaurar --respaldo ${CARPETA}\`"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
