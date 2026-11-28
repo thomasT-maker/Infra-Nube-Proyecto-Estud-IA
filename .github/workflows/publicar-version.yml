@@ -7,8 +7,10 @@
 #        respaldo_vX.Y.Z/index.html, styles.css y manifest.json (huellas SHA-256,
 #        mismo formato que scripts/herramientas.py).
 #
-# Para la copia independiente: Releases → descargar el ZIP → subirlo a la carpeta
-# de Google Drive. Así el respaldo no depende solo de GitHub.
+# La copia independiente (fuera de GitHub) la hace el workflow "Respaldo en Drive"
+# (respaldo-drive.yml), que sube cada cambio de docs/ a drive:Respaldos-Actions.
+# El ZIP de la Release es una segunda copia, a mano de cualquiera desde Releases,
+# por si el respaldo automático en Drive falla.
 #
 # No hace nada (y lo explica en el resumen) si:
 #   - el pie no tiene versión vX.Y.Z,
@@ -104,10 +106,8 @@ jobs:
           **Cambio que la publicó:** ${ULTIMO_PR}
 
           ### Respaldo
-          \`respaldo_${TAG}.zip\` contiene \`index.html\`, \`styles.css\` y \`manifest.json\` con las huellas SHA-256.
-
-          1. Descargar el ZIP (abajo, en *Assets*).
-          2. Subirlo a la carpeta de Google Drive de respaldos de Ruta Local.
+          - **Copia en Google Drive (automática):** el workflow *Respaldo en Drive* la sube a la carpeta \`Respaldos-Actions\`. Revisar en *Actions* que terminó en verde.
+          - **Copia en esta página:** \`respaldo_${TAG}.zip\` (abajo, en *Assets*) contiene \`index.html\`, \`styles.css\` y \`manifest.json\` con las huellas SHA-256. Si el respaldo en Drive falló, descargar este ZIP y subirlo a Drive a mano.
 
           ### Volver a esta versión
           Actions → **Restaurar versión** → Run workflow → escribir \`${TAG}\` → Run. Luego la coordinación aprueba el PR.
@@ -134,7 +134,7 @@ jobs:
             echo "| Versión en el pie | ${TAG:-ninguna} |"
             echo "| Contenido visible | ${VISIBLE:-n/d} |"
             case "$ACCION" in
-              crear) echo "| Resultado | ✅ Tag y Release **${TAG}** creados con el ZIP de respaldo. Falta subir el ZIP a Drive. |"
+              crear) echo "| Resultado | ✅ Tag y Release **${TAG}** creados con el ZIP de respaldo. La copia en Drive la hace el workflow *Respaldo en Drive*. |"
                      echo "| Release | ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG} |" ;;
               conflicto) echo "| Resultado | ⚠️ ${MOTIVO} |" ;;
               *) echo "| Resultado | ℹ️ ${MOTIVO:-Sin cambios.} |" ;;
