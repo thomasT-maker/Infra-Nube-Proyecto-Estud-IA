@@ -1,0 +1,59 @@
+# Revisión automática de PR (Ruta Local · Infra-Nube-Proyecto-Estud-IA)
+#
+# Automatiza la "Lista de revisión del admin" de documentacion/PLAN_PRUEBAS.md.
+# Corre en cada Pull Request hacia main y deja el resultado en la pestaña
+# "Checks" del PR y en el resumen de la ejecución.
+#
+# Qué bloquea (error):
+#   - ZIP, PDF, respaldos/, trabajo/, .env, .key o .pem en el repositorio.
+#   - docs/ sin index.html, styles.css o .nojekyll, o con archivos no publicables (.md, .pdf…).
+#   - index.html que no enlaza styles.css o que enlaza archivos que no existen.
+#   - Enlaces o imágenes rotos en los .md (p. ej. una evidencia mal escrita en la bitácora).
+#   - Tokens, llaves o contraseñas en los archivos que cambia el PR.
+# Qué solo avisa: imágenes de más de 5 MB y la página sin "Versión N" o sin vX.Y.Z en el pie.
+#
+# Para que sea obligatorio (lo hace el admin, después del primer run):
+#   Settings → Rules → Rulesets → proteger-main → "Require status checks to pass"
+#   → Add checks → "Revisar PR".
+# Ojo: los PR que abre github-actions[bot] (workflow "Restaurar versión") no disparan
+# este check. Si se hace obligatorio, el admin debe usar el bypass en ese caso.
+
+name: Revisión automática de PR
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:   # para revisar main a mano desde Actions
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revisar-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    name: Revisar PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Revisar archivos, docs/, enlaces y secretos
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            python .github/scripts/revisar_pr.py "origin/$BASE_REF"
+          else
+            python .github/scripts/revisar_pr.py
+          fi
